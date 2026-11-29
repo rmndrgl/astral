@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:overlay_support/overlay_support.dart';
 
+import 'package:astral/core/cron/cron.dart';
+
 import 'package:astral/themes/theme_controller.dart';
 
 import 'package:astral/login.dart';
@@ -10,6 +12,7 @@ Future<void> main() async {
 	WidgetsFlutterBinding.ensureInitialized();
 
 	await themeNotifier.loadTheme();
+	await BackupCron.initialize();
 
 	runApp(
 		OverlaySupport.global(

@@ -4,6 +4,7 @@ import 'package:overlay_support/overlay_support.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:astral/core/cron/cron.dart';
 import 'package:astral/core/utils/backup_service.dart';
 
 class Settings extends StatefulWidget {
@@ -21,6 +22,7 @@ class SettingsView extends State<Settings> {
 
 	bool isBackingup = false;
 	bool isRestoring = false;
+	bool isSchedulingCron = false;
 
 	@override
 	Widget build(BuildContext context) {
@@ -39,7 +41,7 @@ class SettingsView extends State<Settings> {
 							child: CircularProgressIndicator(strokeWidth: 2),
 						)
 						: const Icon(Icons.chevron_right),
-						onTap: isBackingup || isRestoring ? null : onBackupPressed,
+						onTap: isBackingup || isRestoring || isSchedulingCron ? null : onBackupPressed,
 
 					),
 					Divider(thickness: 1,),
@@ -52,7 +54,19 @@ class SettingsView extends State<Settings> {
 							child: CircularProgressIndicator(strokeWidth: 2),
 						)
 						: const Icon(Icons.chevron_right),
-						onTap: isBackingup || isRestoring ? null : onRestorePressed,
+						onTap: isBackingup || isRestoring || isSchedulingCron ? null : onRestorePressed,
+					),
+					Divider(thickness: 1,),
+					ListTile(
+						title: Text('Enable cron backup'),
+						subtitle: Text('Internal storage'),
+						trailing: isSchedulingCron ? const SizedBox(
+							width: 20,
+							height: 20,
+							child: CircularProgressIndicator(strokeWidth: 2),
+						)
+						: const Icon(Icons.chevron_right),
+						onTap: isBackingup || isRestoring || isSchedulingCron ? null : onEnableCronPressed,
 					),
 					Divider(thickness: 1,),
 					ListTile(
@@ -83,7 +97,7 @@ class SettingsView extends State<Settings> {
 	}
 
 	Future<void> onBackupPressed() async {
-		if(isBackingup || isRestoring) return;
+		if(isBackingup || isRestoring || isSchedulingCron) return;
 		setState(() => isBackingup = true);
 		try{
 			final Uri? resultUri = await bckpsrvc.backupDrafts();
@@ -102,7 +116,7 @@ class SettingsView extends State<Settings> {
 	}
 
 	Future<void> onRestorePressed() async {
-		if(isBackingup || isRestoring) return;
+		if(isBackingup || isRestoring || isSchedulingCron) return;
 		setState(() => isRestoring = true);
 		try {
 			final int count = await bckpsrvc.restoreDrafts();
@@ -120,9 +134,29 @@ class SettingsView extends State<Settings> {
 		}
 	}
 
+	Future<void> onEnableCronPressed() async {
+		if(isBackingup || isRestoring || isSchedulingCron) return;
+		setState(() => isSchedulingCron = true);
+		try {
+			await BackupCron.schedulePeriodicBackup();
+			await BackupCron.runOneOffBackup();
+			toast('Cron backup enabled!');
+		} catch(e) {
+			toast('Error enabling cron backup!');
+		} finally {
+			if(mounted) {
+				setState(() => isSchedulingCron = false);
+			}
+		}
+	}
+
 	Future<void> launchInBrowser() async {
-		if(!await launchUrl(Uri.parse('https://github.com/rmndrgl'), mode: LaunchMode.externalApplication)) {
-			throw Exception('Could not launch');
+		try {
+			if(!await launchUrl(Uri.parse('https://github.com/rmndrgl'), mode: LaunchMode.externalApplication)) {
+				toast('Could not launch');
+			}
+		} catch(e) {
+			toast('Could not launch');
 		}
 	}
 
