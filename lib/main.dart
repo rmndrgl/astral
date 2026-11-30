@@ -32,7 +32,7 @@ class Astral extends StatelessWidget {
 			valueListenable: themeNotifier,
 			builder: (context, currentMode, child) {
 				return MaterialApp(
-					title: 'Box app test',
+					title: 'Astral',
 					theme: ThemeData(
 						brightness: Brightness.light,
 						appBarTheme: const AppBarTheme(
@@ -40,6 +40,7 @@ class Astral extends StatelessWidget {
 							foregroundColor: Colors.white,
 						),
 						useMaterial3: true,
+						fontFamily: 'Fantasque Sans Mono',
 					),
 					darkTheme: ThemeData(
 						brightness: Brightness.dark,
@@ -48,6 +49,7 @@ class Astral extends StatelessWidget {
 							foregroundColor: Colors.white,
 						),
 						useMaterial3: true,
+						fontFamily: 'Fantasque Sans Mono',
 					),
 					themeMode: currentMode,
 					home: const Login(),

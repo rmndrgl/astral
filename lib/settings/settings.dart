@@ -4,8 +4,11 @@ import 'package:overlay_support/overlay_support.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:astral/core/cron/cron.dart';
+import 'package:permission_handler/permission_handler.dart';
+
 import 'package:astral/core/utils/backup_service.dart';
+
+import 'package:astral/core/cron/cron.dart';
 
 class Settings extends StatefulWidget {
 	const Settings({
@@ -98,6 +101,7 @@ class SettingsView extends State<Settings> {
 
 	Future<void> onBackupPressed() async {
 		if(isBackingup || isRestoring || isSchedulingCron) return;
+		if (!await _requestStoragePermission()) return;
 		setState(() => isBackingup = true);
 		try{
 			final Uri? resultUri = await bckpsrvc.backupDrafts();
@@ -117,6 +121,7 @@ class SettingsView extends State<Settings> {
 
 	Future<void> onRestorePressed() async {
 		if(isBackingup || isRestoring || isSchedulingCron) return;
+		if (!await _requestStoragePermission()) return;
 		setState(() => isRestoring = true);
 		try {
 			final int count = await bckpsrvc.restoreDrafts();
@@ -136,6 +141,7 @@ class SettingsView extends State<Settings> {
 
 	Future<void> onEnableCronPressed() async {
 		if(isBackingup || isRestoring || isSchedulingCron) return;
+		if (!await _requestStoragePermission()) return;
 		setState(() => isSchedulingCron = true);
 		try {
 			await BackupCron.schedulePeriodicBackup();
@@ -158,6 +164,21 @@ class SettingsView extends State<Settings> {
 		} catch(e) {
 			toast('Could not launch');
 		}
+	}
+
+	Future<bool> _requestStoragePermission() async {
+		PermissionStatus storageStatus = await Permission.manageExternalStorage.request();
+		if (storageStatus.isRestricted) {
+			storageStatus = await Permission.storage.request();
+		}
+		if (!storageStatus.isGranted) {
+			if (storageStatus.isPermanentlyDenied) {
+				await openAppSettings();
+			}
+			toast('Storage permission denied!');
+			return false;
+		}
+		return mounted;
 	}
 
 }

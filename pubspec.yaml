@@ -26,6 +26,7 @@ dependencies:
   url_launcher: ^6.3.3
   shared_preferences: ^2.5.2
   workmanager: ^0.10.10
+  permission_handler: ^13.0.2
 
 dev_dependencies:
   flutter_test:
@@ -36,6 +37,17 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: 'Fantasque Sans Mono'
+      fonts:
+        - asset: assets/fonts/FantasqueSansMono/FantasqueSansMNerdFont-Regular.ttf
+        - asset: assets/fonts/FantasqueSansMono/FantasqueSansMNerdFont-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/FantasqueSansMono/FantasqueSansMNerdFont-Italic.ttf
+          style: italic
+        - asset: assets/fonts/FantasqueSansMono/FantasqueSansMNerdFont-BoldItalic.ttf
+          weight: 700
+          style: italic
 
 flutter_launcher_icons:
   android: 'launcher_icon'
