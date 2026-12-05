@@ -2,19 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:local_auth/local_auth.dart';
 
+import 'package:overlay_support/overlay_support.dart';
+
 import 'package:astral/home.dart';
 
 class Login extends StatefulWidget {
-	const Login({
-		super.key,
-	});
+	const Login({super.key});
 
 	@override
 	State<Login> createState() => LoginView();
 }
 
 class LoginView extends State<Login> {
-
 	final LocalAuthentication auth = LocalAuthentication();
 
 	@override
@@ -26,34 +25,37 @@ class LoginView extends State<Login> {
 
 	@override
 	Widget build(BuildContext context) {
-		return Scaffold(
-			backgroundColor: Colors.black,
-		);
+		return Scaffold(backgroundColor: Colors.black);
 	}
 
 	Future<bool> checkBiometrics() async {
 		try {
 			bool canCheckBiometrics = await auth.canCheckBiometrics;
 
-			debugPrint('Can check biometrics: $canCheckBiometrics');
+			toast('ok-> checkBiometrics(): $canCheckBiometrics');
 
 			return canCheckBiometrics;
-		} catch (e) {
-			debugPrint(e.toString());
+		} catch(e) {
+			toast('error-> checkBiometrics(): $e.toString()');
 		}
 		return false;
 	}
 
 	Future<void> authenticate() async {
 		try {
-			bool authenticated = await auth.authenticate(localizedReason: 'Por favor identificate!',);
-			if (authenticated) {
-				Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Home(),),);
+			bool authenticated = await auth.authenticate(
+				localizedReason: 'Who are you?',
+			);
+			if(authenticated) {
+				Navigator.pushReplacement(
+					context,
+					MaterialPageRoute(builder: (context) => Home()),
+				);
 			} else {
-				debugPrint('Authentication failed');
+				toast('Authentication failed!');
 			}
-		} catch (e) {
-			debugPrint(e.toString());
+		} catch(e) {
+			toast('error-> authenticate(): $e.toString()');
 		}
 	}
 
@@ -62,7 +64,7 @@ class LoginView extends State<Login> {
 
 		if (canCheck) {
 			await authenticate();
-		} else {}
+		}
 	}
 
 }
