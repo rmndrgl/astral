@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:overlay_support/overlay_support.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeController extends ValueNotifier<ThemeMode> {
@@ -10,7 +12,7 @@ class ThemeController extends ValueNotifier<ThemeMode> {
 
 	Future<void> loadTheme() async {
 		try {
-			final shrdP = await SharedPreferences.getInstance();
+			final shrdP      = await SharedPreferences.getInstance();
 			final savedTheme = shrdP.getString(themeKey);
 
 			if(savedTheme != null) {
@@ -22,7 +24,7 @@ class ThemeController extends ValueNotifier<ThemeMode> {
 				};
 			}
 		} catch(e) {
-			debugPrint('Error loading theme: $e');
+			toast('Error loading theme: $e');
 		}
 	}
 
@@ -31,7 +33,7 @@ class ThemeController extends ValueNotifier<ThemeMode> {
 	}
 
 	void toggleTheme([bool? isDark]) {
-		if (isDark != null) {
+		if(isDark != null) {
 			value = isDark ? ThemeMode.light : ThemeMode.dark;
 		} else {
 			value = value == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
@@ -49,7 +51,7 @@ class ThemeController extends ValueNotifier<ThemeMode> {
 			final shrdP = await SharedPreferences.getInstance();
 			await shrdP.setString(themeKey, mode.name);
 		} catch(e) {
-			debugPrint('Error saving theme: $e');
+			toast('Error saving theme: $e');
 		}
 	}
 }

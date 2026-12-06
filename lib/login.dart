@@ -14,6 +14,7 @@ class Login extends StatefulWidget {
 }
 
 class LoginView extends State<Login> {
+
 	final LocalAuthentication auth = LocalAuthentication();
 
 	@override
@@ -62,7 +63,7 @@ class LoginView extends State<Login> {
 	Future<void> check() async {
 		final canCheck = await checkBiometrics();
 
-		if (canCheck) {
+		if(canCheck) {
 			await authenticate();
 		}
 	}

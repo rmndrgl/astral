@@ -49,7 +49,7 @@ class BackupService {
 			);
 
 			return savedUri;
-		} catch (e, stackTrace) {
+		} catch(e, stackTrace) {
 			developer.log(
 				'FilePicker error',
 				error: e,
@@ -68,20 +68,20 @@ class BackupService {
 				allowedExtensions: ['json'],
 			);
 
-			if (file == null) {
+			if(file == null) {
 				return null;
 			}
 
-			final Uint8List bytes = await file.readAsBytes();
+			final Uint8List bytes   = await file.readAsBytes();
 			final String jsonString = utf8.decode(bytes);
 
 			final dynamic decodedData = jsonDecode(jsonString);
-			if (decodedData is! Map<String, dynamic>) {
+			if(decodedData is! Map<String, dynamic>) {
 				throw const FormatException('Invalid backup file format.');
 			}
 
 			return decodedData;
-		} catch (e, stackTrace) {
+		} catch(e, stackTrace) {
 			developer.log(
 				'Error reading backup file',
 				error: e,
@@ -95,9 +95,9 @@ class BackupService {
 	Future<int> restoreDrafts() async {
 		try {
 			final backupData = await readBackupFile();
-			if (backupData == null) return 0;
+			if(backupData == null) return 0;
 
-			if (!backupData.containsKey('drafts') || backupData['drafts'] is! List) {
+			if(!backupData.containsKey('drafts') || backupData['drafts'] is! List) {
 				throw const FormatException('Backup JSON does not contain a valid drafts list.');
 			}
 
@@ -107,8 +107,8 @@ class BackupService {
 			final batch = db.batch();
 			int restoredCount = 0;
 
-			for (final item in draftsList) {
-				if (item is Map<String, dynamic>) {
+			for(final item in draftsList) {
+				if(item is Map<String, dynamic>) {
 					batch.insert(
 						'drafts',
 						item,
@@ -120,7 +120,7 @@ class BackupService {
 
 			await batch.commit(noResult: true);
 			return restoredCount;
-		} catch (e, stackTrace) {
+		} catch(e, stackTrace) {
 			developer.log(
 				'Error restoring drafts',
 				error: e,

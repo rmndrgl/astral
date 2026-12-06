@@ -1,10 +1,14 @@
-import 'dart:convert';
 import 'dart:developer' as developer;
+
+import 'dart:convert';
+
 import 'dart:io';
 
 import 'package:intl/intl.dart';
+
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+
 import 'package:workmanager/workmanager.dart';
 
 import 'package:astral/core/database/sqlt3.dart';
@@ -12,12 +16,12 @@ import 'package:astral/core/database/sqlt3.dart';
 @pragma('vm:entry-point')
 void callbackDispatcher() {
 	Workmanager().executeTask((taskName, inputData) async {
-		switch (taskName) {
+		switch(taskName) {
 			case BackupCron.backupTaskName:
 				try {
 					await BackupCron().backupDrafts();
 					return true;
-				} catch (e, stackTrace) {
+				} catch(e, stackTrace) {
 					developer.log(
 						'Error executing scheduled backup task',
 						error: e,
@@ -104,13 +108,11 @@ class BackupCron {
 			};
 
 			final String jsonString = const JsonEncoder.withIndent('\t').convert(backupData);
-
-			final String timestamp = DateFormat('yyyy-MM-dd_HH-mm-ss').format(now);
-
-			final String fileName = 'drafts_backup_$timestamp.json';
+			final String timestamp  = DateFormat('yyyy-MM-dd_HH-mm-ss').format(now);
+			final String fileName   = 'drafts_backup_$timestamp.json';
 
 			return await _writeBackupToInternalRoot(fileName, jsonString);
-		} catch (e, stackTrace) {
+		} catch(e, stackTrace) {
 			developer.log(
 				'Error creating background backup',
 				error: e,
@@ -127,7 +129,7 @@ class BackupCron {
 
 		try {
 			return await primaryFile.writeAsString(jsonString, flush: true);
-		} on FileSystemException catch (e, stackTrace) {
+		} on FileSystemException catch(e, stackTrace) {
 			developer.log(
 				'Could not write directly to ${primaryDir.path}; falling back to app storage directory',
 				error: e,
@@ -146,7 +148,7 @@ class BackupCron {
 		if (Platform.isAndroid) {
 			final Directory? externalDir = await getExternalStorageDirectory();
 			if (externalDir != null && externalDir.path.contains('/Android/data')) {
-				final String rootPath = externalDir.path.split('/Android/data').first;
+				final String rootPath        = externalDir.path.split('/Android/data').first;
 				final Directory internalRoot = Directory(rootPath);
 				if (await internalRoot.exists()) {
 					return internalRoot;

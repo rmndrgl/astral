@@ -73,6 +73,18 @@ class SettingsView extends State<Settings> {
 					),
 					Divider(thickness: 1,),
 					ListTile(
+						title: Text('Disable cron backup'),
+						subtitle: Text('Internal storage'),
+						trailing: isSchedulingCron ? const SizedBox(
+							width: 20,
+							height: 20,
+							child: CircularProgressIndicator(strokeWidth: 2),
+						)
+						: const Icon(Icons.chevron_right),
+						onTap: isBackingup || isRestoring || isSchedulingCron ? null : onDisableCronPressed,
+					),
+					Divider(thickness: 1,),
+					ListTile(
 						title: const Text.rich(
 							TextSpan(
 								children: [
@@ -149,6 +161,21 @@ class SettingsView extends State<Settings> {
 			toast('Cron backup enabled!');
 		} catch(e) {
 			toast('Error enabling cron backup!');
+		} finally {
+			if(mounted) {
+				setState(() => isSchedulingCron = false);
+			}
+		}
+	}
+
+	Future<void> onDisableCronPressed() async {
+		if(isBackingup || isRestoring || isSchedulingCron) return;
+		setState(() => isSchedulingCron = true);
+		try {
+			await BackupCron.cancelAllBackups();
+			toast('Cron backup disabled!');
+		} catch(e) {
+			toast('Error disabling cron backup!');
 		} finally {
 			if(mounted) {
 				setState(() => isSchedulingCron = false);

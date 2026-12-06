@@ -21,6 +21,7 @@ class Home extends StatefulWidget {
 }
 
 class View extends State<Home> {
+
 	DraftModel draftModel = DraftModel();
 
 	late Future<List<DraftEntity>> updateView;
