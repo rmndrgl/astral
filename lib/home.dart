@@ -114,17 +114,21 @@ class View extends State<Home> {
 	}
 
 	void goInsertDraft() {
-		Navigator.push(
-			context,
-			MaterialPageRoute(builder: (context) => AddDraft()),
-		);
+		Navigator.push(context,	MaterialPageRoute(builder: (context) => AddDraft()),)
+			.then((_) {
+				setState(() {
+					updateView = draftModel.getDrafts();
+				});
+			});
 	}
 
 	void goUpdateDraft(String uuid) {
-		Navigator.push(
-			context,
-			MaterialPageRoute(builder: (context) => EditDraft(uuid: uuid)),
-		);
+		Navigator.push(context, MaterialPageRoute(builder: (context) => EditDraft(uuid: uuid)),)
+			.then((_) {
+				setState(() {
+					updateView = draftModel.getDrafts();
+				});
+		});
 	}
 
 	Future<void> deleteDraft(String uuid) async {

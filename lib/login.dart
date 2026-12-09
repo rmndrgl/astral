@@ -48,10 +48,7 @@ class LoginView extends State<Login> {
 				localizedReason: 'Who are you?',
 			);
 			if(authenticated) {
-				Navigator.pushReplacement(
-					context,
-					MaterialPageRoute(builder: (context) => Home()),
-				);
+				Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Home()),);
 			} else {
 				toast('Authentication failed!');
 			}

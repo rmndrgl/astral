@@ -132,7 +132,7 @@ class EditDraftView extends State<EditDraft> {
 		int response = await draftModel.updateDraftByUid(draftEntity);
 
 		if(response > 0) {
-			Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Home(),),);
+			Navigator.pop(context, true);
 
 			showSimpleNotification(
 				const Text('Sueño astral modificado con éxito!'),
@@ -140,7 +140,7 @@ class EditDraftView extends State<EditDraft> {
 				position: NotificationPosition.top,
 			);
 		} else {
-			Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Home(),),);
+			Navigator.pop(context, true);
 
 			showSimpleNotification(
 				const Text('Algo paso al modificar el sueño astral!'),

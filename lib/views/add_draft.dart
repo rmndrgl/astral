@@ -88,7 +88,7 @@ class AddDraftView extends State<AddDraft> {
 		int response = await draftModel.insertDraft(draftEntity);
 
 		if (response > 0) {
-			Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Home(),),);
+			Navigator.pop(context, true);
 
 			showSimpleNotification(
 				const Text('Sueño astral guardado con éxito!'),
@@ -96,7 +96,7 @@ class AddDraftView extends State<AddDraft> {
 				position: NotificationPosition.top,
 			);
 		} else {
-			Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Home(),),);
+			Navigator.pop(context, true);
 
 			showSimpleNotification(
 				const Text('Algo paso al guardar el sueño astral!'),
