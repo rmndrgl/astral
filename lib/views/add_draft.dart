@@ -4,8 +4,6 @@ import 'package:overlay_support/overlay_support.dart';
 
 import 'package:uuid/uuid.dart';
 
-import 'package:astral/home.dart';
-
 import 'package:astral/models/draft_model.dart';
 
 import 'package:astral/entities/draft_entity.dart';
@@ -28,6 +26,14 @@ class AddDraftView extends State<AddDraft> {
 	final formDraft = GlobalKey<FormState>();
 
 	final txtDraft = TextEditingController();
+	final horizontalScrollController = ScrollController();
+
+	@override
+	void dispose() {
+		txtDraft.dispose();
+		horizontalScrollController.dispose();
+		super.dispose();
+	}
 
 	@override
 	Widget build(BuildContext context) {
@@ -44,19 +50,44 @@ class AddDraftView extends State<AddDraft> {
 							shrinkWrap: true,
 							physics: const ClampingScrollPhysics(),
 							children: [
-								TextFormField(
-									controller: txtDraft,
-									decoration: const InputDecoration(
-										labelText: '¿Qué recuerdas?',
-										border: InputBorder.none,
-									),
-									maxLines: null,
-									keyboardType: TextInputType.multiline,
-									validator: (value) {
-										if (value == null || value.isEmpty) {
-											return '¿No vas a redactar nada?';
-										}
-										return null;
+								LayoutBuilder(
+									builder: (context, constraints) {
+										return Scrollbar(
+											controller: horizontalScrollController,
+											thumbVisibility: true,
+											child: SingleChildScrollView(
+												controller: horizontalScrollController,
+												scrollDirection: Axis.horizontal,
+												padding: const EdgeInsets.only(bottom: 12.0),
+												child: ConstrainedBox(
+													constraints: BoxConstraints(
+														minWidth: constraints.maxWidth,
+													),
+													child: IntrinsicWidth(
+														child: TextFormField(
+															controller: txtDraft,
+															decoration: const InputDecoration(
+																labelText: '¿Qué recuerdas?',
+																border: InputBorder.none,
+															),
+															style: const TextStyle(
+																fontStyle: FontStyle.normal,
+																fontWeight: FontWeight.bold,
+																fontSize: 18,
+															),
+															maxLines: null,
+															keyboardType: TextInputType.multiline,
+															validator: (value) {
+																if (value == null || value.isEmpty) {
+																	return '¿No vas a redactar nada?';
+																}
+																return null;
+															},
+														),
+													),
+												),
+											),
+										);
 									},
 								),
 								const SizedBox(height: 20),

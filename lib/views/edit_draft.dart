@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:overlay_support/overlay_support.dart';
 
-import 'package:astral/home.dart';
-
 import 'package:astral/models/draft_model.dart';
 
 import 'package:astral/entities/draft_entity.dart';
@@ -31,6 +29,20 @@ class EditDraftView extends State<EditDraft> {
 	final txtDraft  = TextEditingController();
 	final txtDejavu = TextEditingController();
 	final txtSaved  = TextEditingController();
+
+	final draftHorizontalScrollController  = ScrollController();
+	final dejavuHorizontalScrollController = ScrollController();
+
+	@override
+	void dispose() {
+		txtUuid.dispose();
+		txtDraft.dispose();
+		txtDejavu.dispose();
+		txtSaved.dispose();
+		draftHorizontalScrollController.dispose();
+		dejavuHorizontalScrollController.dispose();
+		super.dispose();
+	}
 
 	@override
 	Widget build(BuildContext context) {
@@ -79,28 +91,48 @@ class EditDraftView extends State<EditDraft> {
 										decoration: InputDecoration(border: InputBorder.none),
 										readOnly: true,
 									),
-									TextFormField(
-										controller: txtDraft,
-										decoration: InputDecoration(
-											labelText: 'Astral',
-											border: InputBorder.none
+									_buildHorizontalScrollField(
+										scrollController: draftHorizontalScrollController,
+										child: TextFormField(
+											controller: txtDraft,
+											decoration: InputDecoration(
+												labelText: 'Astral',
+												border: InputBorder.none
+											),
+											style: const TextStyle(
+												fontStyle: FontStyle.normal,
+												fontWeight: FontWeight.bold,
+												fontSize: 18,
+											),
+											maxLines: null,
+											keyboardType: TextInputType.multiline,
 										),
-										maxLines: null,
-										keyboardType: TextInputType.multiline,
 									),
-									TextFormField(
-										controller: txtDejavu,
-										decoration: InputDecoration(
-											labelText: 'Dejavu',
-											border: InputBorder.none
+									_buildHorizontalScrollField(
+										scrollController: dejavuHorizontalScrollController,
+										child: TextFormField(
+											controller: txtDejavu,
+											decoration: InputDecoration(
+												labelText: 'Dejavu',
+												border: InputBorder.none
+											),
+											style: const TextStyle(
+												fontStyle: FontStyle.italic,
+												fontWeight: FontWeight.bold,
+												fontSize: 17,
+											),
+											maxLines: null,
+											keyboardType: TextInputType.multiline,
 										),
-										maxLines: null,
-										keyboardType: TextInputType.multiline,
 									),
 									TextFormField(
 										controller: txtSaved,
 										decoration: InputDecoration(border: InputBorder.none),
 										readOnly: true,
+										style: const TextStyle(
+											fontStyle: FontStyle.italic,
+											fontSize: 16,
+										),
 									),
 									const SizedBox(height: 20),
 									ElevatedButton(
@@ -117,6 +149,33 @@ class EditDraftView extends State<EditDraft> {
 					),
 				);
 			})
+		);
+	}
+
+	Widget _buildHorizontalScrollField({
+		required ScrollController scrollController,
+		required Widget child,
+	}) {
+		return LayoutBuilder(
+			builder: (context, constraints) {
+				return Scrollbar(
+					controller: scrollController,
+					thumbVisibility: true,
+					child: SingleChildScrollView(
+						controller: scrollController,
+						scrollDirection: Axis.horizontal,
+						padding: const EdgeInsets.only(bottom: 12.0),
+						child: ConstrainedBox(
+							constraints: BoxConstraints(
+								minWidth: constraints.maxWidth,
+							),
+							child: IntrinsicWidth(
+								child: child,
+							),
+						),
+					),
+				);
+			},
 		);
 	}
 

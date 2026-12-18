@@ -173,6 +173,16 @@ class _RippedDreamCard extends StatefulWidget {
 class _RippedDreamCardState extends State<_RippedDreamCard> {
 	bool _isExpanded = false;
 
+	final ScrollController _draftHorizontalScrollController  = ScrollController();
+	final ScrollController _dejavuHorizontalScrollController = ScrollController();
+
+	@override
+	void dispose() {
+		_draftHorizontalScrollController.dispose();
+		_dejavuHorizontalScrollController.dispose();
+		super.dispose();
+	}
+
 	@override
 	Widget build(BuildContext context) {
 		return Padding(
@@ -204,16 +214,20 @@ class _RippedDreamCardState extends State<_RippedDreamCard> {
 									mainAxisSize: MainAxisSize.min,
 									children: <Widget>[
 										ListTile(
-											title: Text(
-												widget.draftEntity.draft,
-												maxLines: _isExpanded ? null : 2,
-												overflow: _isExpanded
-													? TextOverflow.visible
-													: TextOverflow.ellipsis,
-												style: const TextStyle(
-													fontStyle: FontStyle.normal,
-													fontWeight: FontWeight.bold,
-													fontSize: 18,
+											title: _buildHorizontalScrollText(
+												scrollController: _draftHorizontalScrollController,
+												child: Text(
+													widget.draftEntity.draft,
+													softWrap: false,
+													maxLines: _isExpanded ? null : 2,
+													overflow: _isExpanded
+														? TextOverflow.visible
+														: TextOverflow.ellipsis,
+													style: const TextStyle(
+														fontStyle: FontStyle.normal,
+														fontWeight: FontWeight.bold,
+														fontSize: 18,
+													),
 												),
 											),
 											subtitle: Text(
@@ -231,16 +245,20 @@ class _RippedDreamCardState extends State<_RippedDreamCard> {
 										),
 										if (widget.draftEntity.dejavu.isNotEmpty)
 											ListTile(
-												title: Text(
-													widget.draftEntity.dejavu,
-													maxLines: _isExpanded ? null : 2,
-													overflow: _isExpanded
-														? TextOverflow.visible
-														: TextOverflow.ellipsis,
-													style: const TextStyle(
-														fontStyle: FontStyle.italic,
-														fontWeight: FontWeight.bold,
-														fontSize: 17,
+												title: _buildHorizontalScrollText(
+													scrollController: _dejavuHorizontalScrollController,
+													child: Text(
+														widget.draftEntity.dejavu,
+														softWrap: false,
+														maxLines: _isExpanded ? null : 2,
+														overflow: _isExpanded
+															? TextOverflow.visible
+															: TextOverflow.ellipsis,
+														style: const TextStyle(
+															fontStyle: FontStyle.italic,
+															fontWeight: FontWeight.bold,
+															fontSize: 17,
+														),
 													),
 												),
 											),
@@ -270,6 +288,22 @@ class _RippedDreamCardState extends State<_RippedDreamCard> {
 			),
 		);
 	}
+
+	Widget _buildHorizontalScrollText({
+		required ScrollController scrollController,
+		required Widget child,
+	}) {
+		return Scrollbar(
+			controller: scrollController,
+			thumbVisibility: true,
+			child: SingleChildScrollView(
+				controller: scrollController,
+				scrollDirection: Axis.horizontal,
+				padding: const EdgeInsets.only(bottom: 10.0),
+				child: child,
+			),
+		);
+	}
 }
 
 class _TornPaperClipper extends CustomClipper<Path> {
@@ -284,7 +318,7 @@ class _TornPaperClipper extends CustomClipper<Path> {
 	Path getClip(Size size) {
 		final path = Path();
 
-		if (!isRipped) {
+		if(!isRipped) {
 			path.addRect(Rect.fromLTWH(0, 0, size.width, size.height));
 			return path;
 		}
@@ -292,9 +326,9 @@ class _TornPaperClipper extends CustomClipper<Path> {
 		path.lineTo(0, size.height - _toothHeight);
 
 		final int teethCount = (size.width / 16).round().clamp(4, 60);
-		final double step = size.width / teethCount;
+		final double step    = size.width / teethCount;
 
-		for (int i = 0; i < teethCount; i++) {
+		for(int i = 0; i < teethCount; i++) {
 			final double xMid = (i + 0.5) * step;
 			final double xEnd = (i + 1) * step;
 			path.lineTo(xMid, size.height);
@@ -302,7 +336,9 @@ class _TornPaperClipper extends CustomClipper<Path> {
 		}
 
 		path.lineTo(size.width, 0);
+
 		path.close();
+
 		return path;
 	}
 
