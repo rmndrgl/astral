@@ -237,11 +237,6 @@ class _RippedDreamCardState extends State<_RippedDreamCard> {
 													fontSize: 16,
 												),
 											),
-											trailing: AnimatedRotation(
-												turns: _isExpanded ? 0.5 : 0.0,
-												duration: const Duration(milliseconds: 300),
-												child: const Icon(Icons.expand_more),
-											),
 										),
 										if (widget.draftEntity.dejavu.isNotEmpty)
 											ListTile(
