@@ -6,7 +6,7 @@ import 'package:astral/core/cron/cron.dart';
 
 import 'package:astral/themes/theme_controller.dart';
 
-import 'package:astral/login.dart';
+import 'views/authentication_gate.dart';
 
 Future<void> main() async {
 	WidgetsFlutterBinding.ensureInitialized();
@@ -52,7 +52,7 @@ class Astral extends StatelessWidget {
 						fontFamily: 'Fantasque Sans Mono',
 					),
 					themeMode: currentMode,
-					home: const Login(),
+					home: const AuthenticationGate(),
 					debugShowCheckedModeBanner: false,
 				);
 			},
