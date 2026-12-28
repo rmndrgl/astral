@@ -1,27 +1,30 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'home.dart';
+import 'package:dreams/views/home.dart';
 
 Future<void> main() async {
 	WidgetsFlutterBinding.ensureInitialized();
 
-	runApp(const Astral());
+	runApp(const Box());
 }
 
-class Astral extends StatelessWidget {
-
-	const Astral({super.key});
+class Box extends StatelessWidget {
+	const Box({
+		super.key
+	});
 
 	@override
 	Widget build(BuildContext context) {
 		return MaterialApp(
-			title: 'Astral',
+			title: 'Box app test',
 			theme: ThemeData(
-				colorScheme: .fromSeed(seedColor: Colors.teal)
+				appBarTheme: const AppBarTheme(
+					backgroundColor: Color(0xFF437A9C),
+				),
+				useMaterial3: true,
 			),
-			home: const Home(title: 'Sueños'),
+			home: const Home(),
 			debugShowCheckedModeBanner: false,
 		);
 	}
-
 }
