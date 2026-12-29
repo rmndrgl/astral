@@ -26,6 +26,10 @@ class View extends State<Home> {
 
 	late Future<List<DraftEntity>> updateView;
 
+	final TextEditingController _searchController = TextEditingController();
+	bool _isSearching = false;
+	String _searchQuery = '';
+
 	@override
 	void initState() {
 		super.initState();
@@ -34,28 +38,74 @@ class View extends State<Home> {
 	}
 
 	@override
+	void dispose() {
+		_searchController.dispose();
+		super.dispose();
+	}
+
+	@override
 	Widget build(BuildContext context) {
 		final isDark = Theme.of(context).brightness == Brightness.dark;
 
 		return Scaffold(
 			appBar: AppBar(
-				title: Text('Sueños'),
-				actions: [
-					IconButton(
-						icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-						tooltip: isDark ? 'Modo claro' : 'Modo oscuro',
-						onPressed: () => themeNotifier.toggleTheme(isDark),
-					),
-					IconButton(
-						icon: const Icon(Icons.settings),
-						tooltip: 'Settings',
-						onPressed: () {
-							Navigator.push(
-								context,
-								MaterialPageRoute(builder: (context) => const Settings()),
-							);
+				title: _isSearching
+					? TextField(
+						controller: _searchController,
+						autofocus: true,
+						style: const TextStyle(color: Colors.white),
+						cursorColor: Colors.white,
+						decoration: const InputDecoration(
+							hintText: 'Buscar...',
+							hintStyle: TextStyle(color: Colors.white70),
+							border: InputBorder.none,
+						),
+						onChanged: (value) {
+							setState(() {
+								_searchQuery = value;
+							});
 						},
-					),
+					)
+					: const Text('Sueños'),
+				actions: [
+					if (_isSearching)
+						IconButton(
+							icon: const Icon(Icons.close),
+							tooltip: 'Cerrar búsqueda',
+							onPressed: () {
+								setState(() {
+									_searchController.clear();
+									_searchQuery = '';
+									_isSearching = false;
+								});
+							},
+						)
+					else ...[
+						IconButton(
+							icon: const Icon(Icons.search),
+							tooltip: 'Buscar',
+							onPressed: () {
+								setState(() {
+									_isSearching = true;
+								});
+							},
+						),
+						IconButton(
+							icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+							tooltip: isDark ? 'Modo claro' : 'Modo oscuro',
+							onPressed: () => themeNotifier.toggleTheme(isDark),
+						),
+						IconButton(
+							icon: const Icon(Icons.settings),
+							tooltip: 'Settings',
+							onPressed: () {
+								Navigator.push(
+									context,
+									MaterialPageRoute(builder: (context) => const Settings()),
+								);
+							},
+						),
+					],
 				],
 			),
 
@@ -88,7 +138,28 @@ class View extends State<Home> {
 						);
 					}
 
-					final List<DraftEntity> draftEntities = snapshot.data!;
+					final String query = _searchQuery.trim().toLowerCase();
+					final List<DraftEntity> draftEntities = query.isEmpty
+						? snapshot.data!
+						: snapshot.data!.where((draft) {
+							return draft.draft.toLowerCase().contains(query) ||
+								draft.dejavu.toLowerCase().contains(query) ||
+								draft.saved.toLowerCase().contains(query);
+						}).toList();
+
+					if (draftEntities.isEmpty) {
+						return Center(
+							child: Text(
+								'No se encontraron sueños para "$_searchQuery".',
+								textAlign: TextAlign.center,
+								style: const TextStyle(
+									fontStyle: FontStyle.italic,
+									fontWeight: FontWeight.bold,
+									fontSize: 20,
+								),
+							),
+						);
+					}
 
 					return ListView.builder(
 						itemCount: draftEntities.length,
