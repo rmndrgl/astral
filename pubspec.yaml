@@ -52,4 +52,4 @@ flutter:
 flutter_launcher_icons:
   android: 'launcher_icon'
   image_path: 'assets/icon/app_icon.jpg'
-  min_sdk_android: 35
+  min_sdk_android: 36

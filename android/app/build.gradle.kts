@@ -5,7 +5,6 @@ plugins {
 
 android {
     namespace = "org.redhat.astral"
-    compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileSdk = 37
@@ -17,7 +16,7 @@ android {
 
     defaultConfig {
         applicationId = "org.redhat.astral"
-        minSdk = flutter.minSdkVersion
+        minSdk = 36
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
